@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>故事配音小站</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: "Courier New", monospace;
+    -webkit-tap-highlight-color: transparent;
+}
+html,body{
+    width:100%;
+    min-height:100vh;
+    background:#000;
+    color:#fff;
+    padding:12px;
+    font-size:18px;
+}
+.container{
+    max-width:720px;
+    margin:0 auto;
+}
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+.header h1{
+    color:#e63946;
+    font-size:42px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+.header p{
+    color:#ccc;
+    font-size:22px;
+}
+
+.panel{
+    background:#111;
+    border:2px solid #222;
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:24px;
+}
+.panel h3{
+    color:#e63946;
+    font-size:24px;
+    margin-bottom:16px;
+}
+
+.btns{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+}
+.btn{
+    flex:1;
+    min-width:110px;
+    padding:12px;
+    background:#222;
+    border:1px solid #444;
+    color:#fff;
+    border-radius:8px;
+    font-size:18px;
+    cursor:pointer;
+    text-align:center;
+}
+.btn.active{
+    background:#e63946;
+    border-color:#e63946;
+}
+
+.story-box{
+    background:#0a0a0a;
+    padding:20px;
+    border-radius:8px;
+    min-height:140px;
+    margin-bottom:16px;
+    white-space:pre-line;
+    line-height:1.7;
+    font-size:20px;
+}
+
+.next-btn,.play-btn,.roleBtn{
+    width:100%;
+    padding:18px;
+    background:#e63946;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:16px;
+    cursor:pointer;
+}
+
+.stars{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    font-size:34px;
+    color:#555;
+    cursor:pointer;
+}
+.stars span.active{
+    color:#e63946;
+}
+
+.tip{
+    text-align:center;
+    color:#888;
+    font-size:16px;
+    margin-top:16px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>故事配音小站</h1>
+        <p>AI读旁白 → 你来配人物对话</p>
+    </div>
+
+    <div class="panel">
+        <h3>选择故事类型</h3>
+        <div class="btns">
+            <button class="btn active" data-type="real">现实故事</button>
+            <button class="btn" data-type="story">童话剧情</button>
+            <button class="btn" data-type="xian">仙侠修仙</button>
+            <button class="btn" data-type="tech">科幻未来</button>
+            <button class="btn" data-type="school">校园日常</button>
+            <button class="btn" data-type="funny">搞笑日常</button>
+            <button class="btn" data-type="scary">恐怖故事</button>
+            <button class="btn" data-type="ancient">古风剧情</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>当前剧情</h3>
+        <div class="story-box" id="storyText">
+【旁白】早上，林哲背着书包去往学校。
+【人物】林哲：糟了，我忘记带作业本了！
+        </div>
+        <button class="next-btn" id="nextBtn">下一段剧情</button>
+    </div>
+
+    <div class="panel">
+        <h3>旁白配音（AI自动读）</h3>
+        <div class="btns">
+            <button class="btn active" id="voiceBoy">男生</button>
+            <button class="btn" id="voiceGirl">女生</button>
+        </div>
+        <button class="play-btn" id="playNarrator">播放旁白</button>
+    </div>
+
+    <div class="panel">
+        <h3>人物对话（你来配音）</h3>
+        <button class="roleBtn">我要开始配人物台词</button>
+    </div>
+
+    <div class="panel">
+        <h3 style="text-align:center">给配音打分</h3>
+        <div class="stars" id="stars">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </div>
+    </div>
+
+    <div class="tip">
+    操作：选类型 → 看剧情 → AI播旁白 → 你配人物对话
+    </div>
+</div>
+
+<script>
+// 现实故事
+const realPlot = [
+`【旁白】早上，林哲背着书包去往学校。
+【人物】林哲：糟了，我忘记带作业本了！`,
+
+`【旁白】他急忙折返回家，母亲打开房门。
+【人物】母亲：怎么刚出门就回来了？`,
+
+`【旁白】林哲快步走进房间翻找作业本。
+【人物】林哲：得抓紧时间，不然就要迟到了！`,
+
+`【旁白】他一路小跑赶到学校，刚好赶上上课铃声。
+【人物】林哲：还好，总算没有迟到。`
+];
+
+// 童话剧情
+const storyPlot = [
+`【旁白】少女误入林间深处，渐渐迷失方向。
+【人物】少女：天色越来越暗，我该往哪里走？`,
+
+`【旁白】林间微光闪动，一只灵萤缓缓飞来。
+【人物】灵萤：不要慌张，我带你走出树林。`,
+
+`【旁白】灵萤在前引路，照亮漆黑的林间小路。
+【人物】少女：真的太谢谢你了。`,
+
+`【旁白】少女平安走出森林，回望林间满心感激。
+【人物】少女：往后我一定会记住这份善意。`
+];
+
+// 仙侠修仙
+const xianPlot = [
+`【旁白】青云弟子楚凡在山间静坐调息。
+【人物】楚凡：体内灵气流转，修为又有精进。`,
+
+`【旁白】山林深处传来妖兽低沉的嘶吼。
+【人物】楚凡：看来有异兽在附近出没。`,
+
+`【旁白】楚凡握住随身长剑，凝神戒备四方。
+【人物】楚凡：正好借此机会历练一番。`,
+
+`【旁白】周身灵气汇聚，准备应对即将到来的变故。
+【人物】楚凡：来吧，我自能从容应对。`
+];
+
+// 科幻未来
+const techPlot = [
+`【旁白】2077年，江宸驾驶飞行器穿梭未来都市。
+【人物】江宸：今日的巡查任务正式开始。`,
+
+`【旁白】车载智能系统突然发出紧急警报。
+【人物】江宸：系统警报，是检测到异常信号了吗？`,
+
+`【旁白】高空探测到来源不明的未知电波。
+【人物】江宸：先就近降落，仔细探查情况。`,
+
+`【旁白】江宸准备离开飞行器，实地勘察。
+【人物】江宸：希望不会是什么危险状况。`
+];
+
+// 校园日常
+const schoolPlot = [
+`【旁白】课间休息，学生们在走廊闲聊走动。
+【人物】同学：快来一起聊聊天放松一下。`,
+
+`【旁白】班长苏清缓步走到众人面前。
+【人物】苏清：下一节课老师要抽查作业。`,
+
+`【旁白】众人赶紧翻看书包确认作业。
+【人物】学生：还好我的作业都已经完成。`,
+
+`【旁白】上课铃声响起，大家陆续回到教室落座。
+【人物】学生：快坐好，准备上课了。`
+];
+
+// 搞笑日常
+const funnyPlot = [
+`【旁白】弟弟总想想出小主意捉弄姐姐。
+【人物】弟弟：我想个办法逗一逗姐姐。`,
+
+`【旁白】他悄悄把牙膏抹在点心表面。
+【人物】弟弟：等会儿看姐姐什么表情。`,
+
+`【旁白】谁知走神自己先拿起点心咬了一口。
+【人物】弟弟：这味道也太奇怪了吧！`,
+
+`【旁白】全家人看到他的模样都忍不住大笑。
+【人物】弟弟：我以后再也不搞恶作剧了。`
+];
+
+// 恐怖故事
+const scaryPlot = [
+`【旁白】深夜，独自待在空旷的房间里。
+【人物】主角：屋里安静得有点让人发慌……`,
+
+`【旁白】客厅忽然传来缓慢的脚步声。
+【人物】主角：是谁在外面走动？`,
+
+`【旁白】出去查看，走廊空空荡荡并无一人。
+【人物】主角：难道是我听错了声音？`,
+
+`【旁白】身后的房门无风自动，缓缓关紧。
+【人物】主角：到底……是谁在附近？`
+];
+
+// 古风剧情
+const ancientPlot = [
+`【旁白】书生温砚在湖畔亭中避雨歇息。
+【人物】温砚：这场春雨不知何时才能停歇。`,
+
+`【旁白】一位青衣女子撑油纸伞缓步走来。
+【人物】女子：公子也是在此避雨吗？`,
+
+`【旁白】二人闲谈诗文，言语间颇为投缘。
+【人物】温砚：能与姑娘相逢，实属有幸。`,
+
+`【旁白】雨过天晴，二人拱手作别各自离去。
+【人物】温砚：山水相逢，后会有期。`
+];
+
+let plotIndex = 0;
+let currentPlot = realPlot;
+let nowVoice = "male";
+
+const btns = document.querySelectorAll('.btn[data-type]');
+btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        plotIndex = 0;
+        switch(btn.dataset.type){
+            case 'real': currentPlot = realPlot; break;
+            case 'story': currentPlot = storyPlot; break;
+            case 'xian': currentPlot = xianPlot; break;
+            case 'tech': currentPlot = techPlot; break;
+            case 'school': currentPlot = schoolPlot; break;
+            case 'funny': currentPlot = funnyPlot; break;
+            case 'scary': currentPlot = scaryPlot; break;
+            case 'ancient': currentPlot = ancientPlot; break;
+        }
+        document.getElementById('storyText').innerText = currentPlot[plotIndex];
+    });
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+    plotIndex++;
+    if (plotIndex >= currentPlot.length) {
+        alert('故事结束啦！');
+        plotIndex = 0;
+    }
+    document.getElementById('storyText').innerText = currentPlot[plotIndex];
+});
+
+document.getElementById('voiceBoy').onclick = () => {
+    nowVoice = "male";
+    voiceBoy.classList.add('active');
+    voiceGirl.classList.remove('active');
+};
+document.getElementById('voiceGirl').onclick = () => {
+    nowVoice = "female";
+    voiceGirl.classList.add('active');
+    voiceBoy.classList.remove('active');
+};
+
+document.getElementById('playNarrator').addEventListener('click', () => {
+    let txt = currentPlot[plotIndex];
+    let n = txt.split("【人物】")[0].replace("【旁白】","").trim();
+    window.speechSynthesis.cancel();
+    let u = new SpeechSynthesisUtterance(n);
+    u.lang = "zh-CN";
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+});
+
+document.querySelector('.roleBtn').addEventListener('click', () => {
+    alert('现在轮到你配人物对话啦！');
+});
+
+const stars = document.querySelectorAll('#stars span');
+stars.forEach((star, i) => {
+    star.addEventListener('click', () => {
+        stars.forEach((s, j) => s.classList.toggle('active', j <= i));
+    });
+});
+</script>
+</body>
+</html>
